@@ -1,0 +1,125 @@
+@startuml
+title Warcaby - Iteracja 1 (Model i Logika Gry)
+
+package "pl.warcaby.model" {
+    enum Color {
+        WHITE
+        BLACK
+        + opposite(): Color
+    }
+
+    enum PieceType {
+        PAWN
+        KING
+    }
+
+    class Piece {
+        - color: Color
+        - type: PieceType
+        + getColor(): Color
+        + getType(): PieceType
+    }
+
+    class Position {
+        + {static} BOARD_SIZE: int = 8
+        - row: int
+        - col: int
+        + {static} isValid(row: int, col: int): boolean
+        + {static} fromAlgebraic(notation: String): Position
+        + getRow(): int
+        + getCol(): int
+        + isDarkSquare(): boolean
+        + toAlgebraic(): String
+    }
+
+    class Field {
+        - position: Position
+        - dark: boolean
+        - piece: Piece
+        + getPosition(): Position
+        + isDark(): boolean
+        + isEmpty(): boolean
+        + getPiece(): Optional<Piece>
+        + setPiece(piece: Piece): void
+        + copy(): Field
+    }
+
+    class Board {
+        - fields: Field[][]
+        + getField(position: Position): Field
+        + getPiece(position: Position): Optional<Piece>
+        + setPiece(position: Position, piece: Piece): void
+        + removePiece(position: Position): void
+        + getSize(): int
+        + copy(): Board
+    }
+
+    class Move {
+        - from: Position
+        - to: Position
+        + getFrom(): Position
+        + getTo(): Position
+    }
+}
+
+package "pl.warcaby.logic" {
+    class BoardFactory {
+        + {static} createEmptyBoard(): Board
+        + {static} createInitialBoard(): Board
+    }
+
+    class MoveResult {
+        - valid: boolean
+        - errorMessage: String
+        - capturedPosition: Position
+        + {static} validMove(): MoveResult
+        + {static} validCapture(capturedPosition: Position): MoveResult
+        + {static} invalid(reason: String): MoveResult
+        + isValid(): boolean
+        + isCapture(): boolean
+        + getErrorMessage(): Optional<String>
+        + getCapturedPosition(): Optional<Position>
+    }
+
+    interface MoveRule {
+        + supports(piece: Piece): boolean
+        + validate(board: Board, move: Move, playerColor: Color): MoveResult
+    }
+
+    class PawnMoveRule {
+        + supports(piece: Piece): boolean
+        + validate(board: Board, move: Move, playerColor: Color): MoveResult
+    }
+
+    class MoveValidator {
+        - rules: List<MoveRule>
+        + validate(board: Board, move: Move, playerColor: Color): MoveResult
+    }
+
+    class Game {
+        - board: Board
+        - moveValidator: MoveValidator
+        - currentTurn: Color
+        + getCurrentTurn(): Color
+        + getBoard(): Board
+        + applyMove(move: Move, playerColor: Color): MoveResult
+    }
+}
+
+Piece --> Color
+Piece --> PieceType
+Field *-- Position
+Field o-- Piece
+Board *-- Field
+Move --> Position
+
+BoardFactory ..> Board : creates
+MoveValidator o-- MoveRule
+PawnMoveRule ..|> MoveRule
+MoveRule ..> MoveResult
+Game *-- Board
+Game *-- MoveValidator
+Game --> Color : currentTurn
+Game ..> Move
+Game ..> MoveResult
+@enduml
