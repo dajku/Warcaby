@@ -1,0 +1,56 @@
+package pl.warcaby.server;
+
+import pl.warcaby.model.Color;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+
+/**
+ * Obsluga jednego gracza w osobnym watku: czyta jego wiadomosci i wysyla mu odpowiedzi.
+ */
+public class ClientHandler implements Runnable {
+
+    private final Socket socket;
+    private final BufferedReader in;
+    private final PrintWriter out;
+    private final Color color;
+
+    public ClientHandler(Socket socket, Color color) throws IOException {
+        this.socket = socket;
+        this.color = color;
+        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        // true - kazdy println wysyla sie od razu
+        this.out = new PrintWriter(socket.getOutputStream(), true);
+    }
+
+    @Override
+    public void run() {
+        try {
+            String line;
+            // readLine zwraca null, gdy gracz sie rozlaczy
+            while ((line = in.readLine()) != null) {
+                send("ECHO " + line);
+            }
+        } catch (IOException e) {
+            System.err.println("Błąd połączenia z graczem " + color + ": " + e.getMessage());
+        } finally {
+            System.out.println("Gracz " + color + " się rozłączył");
+            try {
+                socket.close();
+            } catch (IOException e) {
+                // gniazdo i tak jest juz nieuzywane
+            }
+        }
+    }
+
+    public void send(String message) {
+        out.println(message);
+    }
+
+    public Color getColor() {
+        return color;
+    }
+}
