@@ -9,7 +9,7 @@ Iteracja 1: konsolowy klient, weryfikacja ruchów na serwerze, zasady 1–4
 | Imię i nazwisko | GitHub | Zakres pracy |
 |---|---|---|
 | Maciej Zyśk | dajku | _do uzupełnienia_ |
-| Piotr Siwiński | _do uzupełnienia_ | _do uzupełnienia_ |
+| Piotr Siwiński | pip6 | _do uzupełnienia_ |
 
 ## Wymagania
 
