@@ -106,6 +106,79 @@ package "pl.warcaby.logic" {
     }
 }
 
+package "pl.warcaby.protocol" {
+    class Protocol {
+        + {static} HOST: String
+        + {static} PORT: int
+        + {static} MOVE: String
+        + {static} QUIT: String
+        + {static} WELCOME: String
+        + {static} WAITING: String
+        + {static} BOARD: String
+        + {static} YOUR_TURN: String
+        + {static} OPPONENT_TURN: String
+        + {static} MOVED: String
+        + {static} INVALID: String
+        + {static} OPPONENT_LEFT: String
+    }
+
+    class ParsedMove {
+        - fromRow: int
+        - fromCol: int
+        - toRow: int
+        - toCol: int
+        + getFromRow(): int
+        + getFromCol(): int
+        + getToRow(): int
+        + getToCol(): int
+    }
+
+    class MoveParser {
+        + {static} parse(text: String): ParsedMove
+        - {static} parseColumn(c: char): int
+        - {static} parseRow(c: char): int
+    }
+
+    class BoardSerializer {
+        + {static} toText(board: Board): String
+        - {static} symbol(piece: Piece): char
+    }
+}
+
+package "pl.warcaby.server" {
+    class ServerMain {
+        + {static} main(args: String[]): void
+    }
+
+    class ClientHandler {
+        - socket: Socket
+        - in: BufferedReader
+        - out: PrintWriter
+        - color: Color
+        - session: GameSession
+        + run(): void
+        + send(message: String): void
+        + getColor(): Color
+        + setSession(session: GameSession): void
+    }
+
+    class GameSession {
+        - game: Game
+        - white: ClientHandler
+        - black: ClientHandler
+        + start(): void
+        + handleMove(player: ClientHandler, text: String): void
+        + playerLeft(player: ClientHandler): void
+        - sendTurns(): void
+        - sendBoard(): void
+        - sendToBoth(message: String): void
+    }
+}
+
+interface Runnable <<java.lang>> {
+    + run(): void
+}
+
 Piece --> Color
 Piece --> PieceType
 Field *-- Position
@@ -122,4 +195,17 @@ Game *-- MoveValidator
 Game --> Color : currentTurn
 Game ..> Move
 Game ..> MoveResult
+
+MoveParser ..> ParsedMove : creates
+BoardSerializer ..> Board
+
+ServerMain ..> ClientHandler : creates
+ServerMain ..> GameSession : creates
+ClientHandler ..|> Runnable
+ClientHandler --> GameSession
+GameSession "1" o-- "2" ClientHandler
+GameSession *-- Game
+GameSession ..> MoveParser
+GameSession ..> BoardSerializer
+GameSession ..> Move : creates
 @enduml
