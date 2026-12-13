@@ -1,6 +1,7 @@
 package pl.warcaby.server;
 
 import pl.warcaby.model.Color;
+import pl.warcaby.protocol.Protocol;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,6 +18,7 @@ public class ClientHandler implements Runnable {
     private final BufferedReader in;
     private final PrintWriter out;
     private final Color color;
+    private GameSession session;
 
     public ClientHandler(Socket socket, Color color) throws IOException {
         this.socket = socket;
@@ -32,12 +34,21 @@ public class ClientHandler implements Runnable {
             String line;
             // readLine zwraca null, gdy gracz sie rozlaczy
             while ((line = in.readLine()) != null) {
-                send("ECHO " + line);
+                // "MOVE C3-D4" -> ["MOVE", "C3-D4"]
+                String[] parts = line.split(" ", 2);
+                if (parts[0].equals(Protocol.MOVE) && parts.length == 2) {
+                    session.handleMove(this, parts[1]);
+                } else if (parts[0].equals(Protocol.QUIT)) {
+                    break;
+                } else {
+                    send(Protocol.INVALID + " Nieznana komenda");
+                }
             }
         } catch (IOException e) {
             System.err.println("Błąd połączenia z graczem " + color + ": " + e.getMessage());
         } finally {
             System.out.println("Gracz " + color + " się rozłączył");
+            session.playerLeft(this);
             try {
                 socket.close();
             } catch (IOException e) {
@@ -52,5 +63,10 @@ public class ClientHandler implements Runnable {
 
     public Color getColor() {
         return color;
+    }
+
+    // ustawiane osobno, bo handler pierwszego gracza powstaje przed sesja
+    public void setSession(GameSession session) {
+        this.session = session;
     }
 }
