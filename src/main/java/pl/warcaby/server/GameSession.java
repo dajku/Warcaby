@@ -5,6 +5,7 @@ import pl.warcaby.logic.MoveResult;
 import pl.warcaby.model.Color;
 import pl.warcaby.model.Move;
 import pl.warcaby.model.Position;
+import pl.warcaby.protocol.BoardSerializer;
 import pl.warcaby.protocol.MoveParser;
 import pl.warcaby.protocol.ParsedMove;
 import pl.warcaby.protocol.Protocol;
@@ -28,6 +29,7 @@ public class GameSession {
     public void start() {
         white.send(Protocol.WELCOME + " WHITE");
         black.send(Protocol.WELCOME + " BLACK");
+        sendBoard();
         sendTurns();
     }
 
@@ -42,6 +44,7 @@ public class GameSession {
             MoveResult result = game.applyMove(move, player.getColor());
             if (result.isValid()) {
                 sendToBoth(Protocol.MOVED + " " + move);
+                sendBoard();
                 sendTurns();
             } else {
                 player.send(Protocol.INVALID + " " + result.getErrorMessage().orElse("Niepoprawny ruch"));
@@ -65,6 +68,10 @@ public class GameSession {
             white.send(Protocol.OPPONENT_TURN);
             black.send(Protocol.YOUR_TURN);
         }
+    }
+
+    private void sendBoard() {
+        sendToBoth(Protocol.BOARD + " " + BoardSerializer.toText(game.getBoard()));
     }
 
     private void sendToBoth(String message) {
