@@ -146,6 +146,11 @@ package "pl.warcaby.protocol" {
 }
 
 package "pl.warcaby.server" {
+    interface Player {
+        + send(message: String): void
+        + getColor(): Color
+    }
+
     class ServerMain {
         + {static} main(args: String[]): void
     }
@@ -164,11 +169,11 @@ package "pl.warcaby.server" {
 
     class GameSession {
         - game: Game
-        - white: ClientHandler
-        - black: ClientHandler
+        - white: Player
+        - black: Player
         + start(): void
-        + handleMove(player: ClientHandler, text: String): void
-        + playerLeft(player: ClientHandler): void
+        + handleMove(player: Player, text: String): void
+        + playerLeft(player: Player): void
         - sendTurns(): void
         - sendBoard(): void
         - sendToBoth(message: String): void
@@ -203,7 +208,8 @@ ServerMain ..> ClientHandler : creates
 ServerMain ..> GameSession : creates
 ClientHandler ..|> Runnable
 ClientHandler --> GameSession
-GameSession "1" o-- "2" ClientHandler
+ClientHandler ..|> Player
+GameSession "1" o-- "2" Player
 GameSession *-- Game
 GameSession ..> MoveParser
 GameSession ..> BoardSerializer
