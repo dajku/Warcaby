@@ -1,5 +1,5 @@
 @startuml
-title Warcaby - Iteracja 1 (Model i Logika Gry)
+title Warcaby - Iteracja 1
 
 package "pl.warcaby.model" {
     enum Color {
@@ -180,6 +180,22 @@ package "pl.warcaby.server" {
     }
 }
 
+package "pl.warcaby.client" {
+    class ClientMain {
+        + {static} main(args: String[]): void
+    }
+
+    class ServerListener {
+        - in: BufferedReader
+        + run(): void
+        - handle(line: String): void
+    }
+
+    class ConsoleView {
+        + {static} printBoard(board: String): void
+    }
+}
+
 interface Runnable <<java.lang>> {
     + run(): void
 }
@@ -214,4 +230,10 @@ GameSession *-- Game
 GameSession ..> MoveParser
 GameSession ..> BoardSerializer
 GameSession ..> Move : creates
+
+ClientMain ..> ServerListener : creates
+ClientMain ..> Protocol
+ServerListener ..|> Runnable
+ServerListener ..> Protocol
+ServerListener ..> ConsoleView
 @enduml
