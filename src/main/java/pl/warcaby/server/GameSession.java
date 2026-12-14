@@ -17,10 +17,10 @@ import pl.warcaby.protocol.Protocol;
 public class GameSession {
 
     private final Game game;
-    private final ClientHandler white;
-    private final ClientHandler black;
+    private final Player white;
+    private final Player black;
 
-    public GameSession(ClientHandler white, ClientHandler black) {
+    public GameSession(Player white, Player black) {
         this.white = white;
         this.black = black;
         this.game = new Game();
@@ -34,7 +34,7 @@ public class GameSession {
     }
 
     // synchronized - oba watki graczy moga wyslac ruch w tym samym momencie
-    public synchronized void handleMove(ClientHandler player, String text) {
+    public synchronized void handleMove(Player player, String text) {
         try {
             ParsedMove parsed = MoveParser.parse(text);
             Move move = new Move(
@@ -55,8 +55,8 @@ public class GameSession {
         }
     }
 
-    public void playerLeft(ClientHandler player) {
-        ClientHandler other = (player == white) ? black : white;
+    public void playerLeft(Player player) {
+        Player other = (player == white) ? black : white;
         other.send(Protocol.OPPONENT_LEFT);
     }
 

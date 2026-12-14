@@ -10,9 +10,10 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 /**
- * Obsluga jednego gracza w osobnym watku: czyta jego wiadomosci i wysyla mu odpowiedzi.
+ * Obsluga jednego gracza w osobnym watku: czyta jego wiadomosci i wysyla mu
+ * odpowiedzi.
  */
-public class ClientHandler implements Runnable {
+public class ClientHandler implements Runnable, Player {
 
     private final Socket socket;
     private final BufferedReader in;
@@ -23,7 +24,8 @@ public class ClientHandler implements Runnable {
     public ClientHandler(Socket socket, Color color) throws IOException {
         this.socket = socket;
         this.color = color;
-        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        this.in =
+                new BufferedReader(new InputStreamReader(socket.getInputStream()));
         // true - kazdy println wysyla sie od razu
         this.out = new PrintWriter(socket.getOutputStream(), true);
     }
@@ -57,10 +59,12 @@ public class ClientHandler implements Runnable {
         }
     }
 
+    @Override
     public void send(String message) {
         out.println(message);
     }
 
+    @Override
     public Color getColor() {
         return color;
     }
