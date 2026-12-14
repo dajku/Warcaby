@@ -25,9 +25,8 @@ public final class ClientMain {
     public static void main(String[] args) {
         try (Socket socket = new Socket(Protocol.HOST, Protocol.PORT);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-             Scanner scanner = new Scanner(System.in);
-             BufferedReader in =
-                     new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+             Scanner scanner = new Scanner(System.in)) {
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             new Thread(new ServerListener(in)).start();
 
             System.out.println("Połączono z serwerem. Wpisuj ruchy w " +

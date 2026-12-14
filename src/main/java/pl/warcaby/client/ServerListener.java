@@ -37,7 +37,7 @@ public class ServerListener implements Runnable {
         } else if (command.equals(Protocol.WELCOME)) {
             System.out.println("Grasz kolorem: " + argument);
         } else if (command.equals(Protocol.BOARD)) {
-            System.out.println(argument);
+            ConsoleView.printBoard(argument);
         } else if (command.equals(Protocol.YOUR_TURN)) {
             System.out.println("Twój ruch:");
         } else if (command.equals(Protocol.OPPONENT_TURN)) {
