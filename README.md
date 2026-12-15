@@ -8,8 +8,8 @@ Iteracja 1: konsolowy klient, weryfikacja ruchów na serwerze, zasady 1–4
 
 | Imię i nazwisko | GitHub | Zakres pracy |
 |---|---|---|
-| Maciej Zyśk | dajku | _do uzupełnienia_ |
-| Piotr Siwiński | pip6 | _do uzupełnienia_ |
+| Maciej Zyśk | dajku | protokół, parser ruchów, serwer, klient konsolowy, diagram sekwencji |
+| Piotr Siwiński | pip6 | model planszy, zasady ruchu i bicia, logika gry, diagram klas |
 
 ## Wymagania
 
@@ -28,12 +28,13 @@ mvn test
 W osobnych terminalach:
 
 ```bash
-mvn compile exec:java@server
-mvn compile exec:java@client
-mvn compile exec:java@client
+mvn compile
+mvn exec:java@server
+mvn exec:java@client
+mvn exec:java@client
 ```
 
-Ruch wpisuje się w kliencie w formacie `A3-B4` (pole startowe – pole docelowe).
+Ruch wpisuje się w kliencie w formacie `A3-B4` (pole startowe – pole docelowe), `quit` kończy grę.
 
 ## Struktura projektu
 

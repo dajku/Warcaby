@@ -1,0 +1,76 @@
+@startuml
+title Warcaby - Iteracja 1: przebieg rozgrywki
+
+actor "Gracz biały" as G1
+participant "Klient biały\n(ClientMain + ServerListener)" as K1
+participant "ClientHandler\n(biały)" as CH1
+participant "ServerMain" as SM
+participant "GameSession" as GS
+participant "Game" as G
+participant "ClientHandler\n(czarny)" as CH2
+participant "Klient czarny\n(ClientMain + ServerListener)" as K2
+actor "Gracz czarny" as G2
+
+== Połączenie ==
+
+K1 -> SM : połączenie (Socket)
+SM -> CH1 : new ClientHandler(socket, WHITE)
+CH1 -> K1 : WAITING
+K2 -> SM : połączenie (Socket)
+SM -> CH2 : new ClientHandler(socket, BLACK)
+SM -> GS : new GameSession(CH1, CH2)
+SM -> GS : start()
+note over SM : wątki ClientHandler startują\ndopiero po utworzeniu sesji
+
+== Start gry ==
+
+GS -> CH1 : send(WELCOME WHITE)
+CH1 -> K1 : WELCOME WHITE
+GS -> CH2 : send(WELCOME BLACK)
+CH2 -> K2 : WELCOME BLACK
+GS -> CH1 : send(BOARD ...)
+CH1 -> K1 : BOARD ...
+GS -> CH2 : send(BOARD ...)
+CH2 -> K2 : BOARD ...
+CH1 -> K1 : YOUR_TURN
+CH2 -> K2 : OPPONENT_TURN
+
+== Ruch ==
+
+G1 -> K1 : wpisuje "C3-D4"
+K1 -> CH1 : MOVE C3-D4
+CH1 -> GS : handleMove(player, "C3-D4")
+GS -> GS : MoveParser.parse("C3-D4")
+GS -> G : applyMove(move, WHITE)
+note right of G : weryfikacja ruchu\ntylko na serwerze
+G --> GS : MoveResult
+
+alt ruch poprawny
+    GS -> CH1 : send(MOVED C3-D4)
+    CH1 -> K1 : MOVED C3-D4
+    GS -> CH2 : send(MOVED C3-D4)
+    CH2 -> K2 : MOVED C3-D4
+    GS -> CH1 : send(BOARD ...)
+    CH1 -> K1 : BOARD ...
+    GS -> CH2 : send(BOARD ...)
+    CH2 -> K2 : BOARD ...
+    CH1 -> K1 : OPPONENT_TURN
+    CH2 -> K2 : YOUR_TURN
+else ruch niepoprawny (zły format, nie jego tura, niedozwolony ruch)
+    GS -> CH1 : send(INVALID powód)
+    CH1 -> K1 : INVALID powód
+end
+
+K1 -> G1 : wyświetla komunikat i planszę
+K2 -> G2 : wyświetla komunikat i planszę
+
+== Koniec ==
+
+G2 -> K2 : wpisuje "quit"
+K2 -> CH2 : QUIT
+CH2 -> GS : playerLeft(player)
+GS -> CH1 : send(OPPONENT_LEFT)
+CH1 -> K1 : OPPONENT_LEFT
+K1 -> G1 : "Przeciwnik opuścił grę"
+
+@enduml
