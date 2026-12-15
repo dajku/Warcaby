@@ -19,7 +19,7 @@ public final class ConsoleView {
             for (int c = 0; c < 8; c++) {
                 System.out.print(board.charAt(r * 8 + c) + " ");
             }
-            System.out.println((8 - r));
+            System.out.println(8 - r);
         }
         System.out.println("  A B C D E F G H");
 

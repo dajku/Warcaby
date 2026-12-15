@@ -53,7 +53,7 @@ public class ClientHandler implements Runnable, Player {
             session.playerLeft(this);
             try {
                 socket.close();
-            } catch (IOException e) {
+            } catch (IOException ignored) {
                 // gniazdo i tak jest juz nieuzywane
             }
         }
